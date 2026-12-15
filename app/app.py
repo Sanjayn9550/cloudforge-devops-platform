@@ -1,33 +1,40 @@
-from flask import Flask, jsonify
 
-app = Flask(__name__)
+import unittest
+from app import app
 
-@app.route('/')
-def home():
-    return "Welcome to CloudForge DevOps Platform!"
 
-@app.route('/health')
-def health():
-    return jsonify({
-        "status": "healthy",
-        "application": "CloudForge",
-        "version": "1.0"
-    })
+class CloudForgeTests(unittest.TestCase):
 
-@app.route('/about')
-def about():
-    return jsonify({
-        "project": "CloudForge DevOps Platform",
-        "technology": [
-            "Flask",
-            "Docker",
-            "Kubernetes",
-            "Jenkins",
-            "Prometheus",
-            "Grafana",
-            "AWS"
-        ]
-    })
+    def setUp(self):
+        self.client = app.test_client()
+
+    def test_home(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "Welcome to CloudForge DevOps Platform!",
+            response.get_data(as_text=True)
+        )
+
+    def test_health(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+        self.assertEqual(data["status"], "healthy")
+        self.assertEqual(data["application"], "CloudForge")
+
+    def test_about(self):
+        response = self.client.get("/about")
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+        self.assertEqual(
+            data["project"],
+            "CloudForge DevOps Platform"
+        )
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8082)
+    unittest.main()
+
